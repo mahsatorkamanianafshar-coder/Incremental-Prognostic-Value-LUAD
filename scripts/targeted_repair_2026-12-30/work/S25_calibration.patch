@@ -1,0 +1,95 @@
+--- a/scripts/18_inner_crossfit_corrective_sensitivity.R
++++ b/scripts/18_inner_crossfit_corrective_sensitivity.R
+@@ -744,8 +744,14 @@
+       T = z$OS_time, delta = z$OS_event, marker = score,
+       cause = 1, weighting = "marginal", times = horizons, iid = FALSE
+     )$AUC), error = function(e) rep(NA_real_, 3))
+-    slope <- tryCatch(unname(coef(coxph(Surv(z$OS_time, z$OS_event) ~ score))[1]),
+-                      error = function(e) NA_real_)
++    # Validate the original linear predictor within each outer fold.
++    # The standardized ranking score has no unit-slope reference.
++    z$eta_raw <- z[[paste0(score_column, "_raw_unscaled")]]
++    slope <- unname(coef(coxph(
++      Surv(OS_time, OS_event) ~ eta_raw + strata(outer_fold),
++      data = z, ties = "efron"
++    ))[1])
++    stopifnot(is.finite(slope))
+     horizon_index <- match(horizons, ibs_grid)
+     metric_rows[[mk]] <- data.frame(
+       repetition = repeat_id, model = model_name,
+@@ -756,7 +762,7 @@
+       Brier_5y = brier[horizon_index[3]],
+       IBS = sum(diff(ibs_grid) * (head(brier, -1) + tail(brier, -1)) / 2) /
+         (max(ibs_grid) - min(ibs_grid)),
+-      calibration_slope = slope, stringsAsFactors = FALSE
++      calibration_slope_raw_LP_stratified = slope, stringsAsFactors = FALSE
+     )
+     mk <- mk + 1L
+   }
+--- a/scripts/19_finalize_incremental_redesign.R
++++ b/scripts/19_finalize_incremental_redesign.R
+@@ -342,6 +342,12 @@
+ combined_surv <- survival_from_frozen(secondary_lp, time_grid)
+ 
+ evaluate_secondary <- function(model, lp, surv) {
++  multiplier <- if (model == "Clinical_only") {
++    frozen$clinical_only_calibration_slope
++  } else {
++    frozen$calibration_slope
++  }
++  applied_lp <- multiplier * lp
+   auc <- suppressWarnings(timeROC(
+     T = secondary$OS_time, delta = secondary$OS_event, marker = lp,
+     cause = 1, weighting = "marginal", times = horizons, iid = FALSE
+@@ -359,9 +365,11 @@
+     Brier_1y = brier[hi[1]], Brier_3y = brier[hi[2]], Brier_5y = brier[hi[3]],
+     IBS = sum(diff(time_grid) * (head(brier, -1) + tail(brier, -1)) / 2) /
+       (max(time_grid) - min(time_grid)),
+-    calibration_slope = tryCatch(unname(coef(coxph(
++    raw_LP_slope = unname(coef(coxph(
+       Surv(secondary$OS_time, secondary$OS_event) ~ lp))[1]),
+-      error = function(e) NA_real_), stringsAsFactors = FALSE
++    applied_LP_slope = unname(coef(coxph(
++      Surv(secondary$OS_time, secondary$OS_event) ~ applied_lp))[1]),
++    stringsAsFactors = FALSE
+   )
+ }
+ secondary_table <- bind_rows(
+--- a/scripts/21_external_incremental_validation.R
++++ b/scripts/21_external_incremental_validation.R
+@@ -258,10 +258,14 @@
+     clinical_IBS = clinical_ibs,
+     combined_IBS = combined_ibs,
+     delta_IBS = combined_ibs - clinical_ibs,
+-    clinical_calibration_slope = unname(coef(clinical_refit)[1]),
+-    combined_calibration_slope = tryCatch(unname(coef(coxph(
++    clinical_raw_LP_slope = unname(coef(clinical_refit)[1]),
++    combined_raw_LP_slope = unname(coef(coxph(
+       Surv(OS_time, OS_event) ~ combined_lp, data = data))[1]),
+-      error = function(e) NA_real_),
++    clinical_applied_LP_slope = unname(coef(clinical_refit)[1]) /
++      frozen$clinical_only_calibration_slope,
++    combined_applied_LP_slope = unname(coef(coxph(
++      Surv(OS_time, OS_event) ~ combined_lp, data = data))[1]) /
++      frozen$calibration_slope,
+     external_refit_gene_LRT_p = lrt[2, "Pr(>|Chi|)"],
+     LRT_interpretation = "secondary_external_refit_diagnostic_not_frozen_performance",
+     stringsAsFactors = FALSE
+@@ -295,7 +299,16 @@
+             all(samples %in% rownames(pheno)))
+   clinical <- external_clinical_matrix(pheno, samples, cohort)
+   genes <- model_features(expression$matrix, samples)
+-  clinical_lp <- as.numeric(clinical$matrix %*% frozen$clinical_only_coefficients)
++  # Match the training score used by script 20 to fit the clinical baseline.
++  # Only center this comparator. The joint glmnet predictor stays unchanged.
++  beta_c <- frozen$clinical_only_coefficients
++  fit_c <- frozen$clinical_only_fit
++  stopifnot(identical(colnames(clinical$matrix), names(beta_c)),
++            identical(names(fit_c$means), names(beta_c)))
++  shift_c <- sum(fit_c$means * beta_c)
++  check_lp <- as.numeric(fit_c$x %*% beta_c) - shift_c
++  stopifnot(max(abs(check_lp - fit_c$linear.predictors)) < 1e-8)
++  clinical_lp <- as.numeric(clinical$matrix %*% beta_c) - shift_c
+   joint_matrix <- cbind(clinical$matrix, genes[, frozen$candidate_genes, drop = FALSE])
+   combined_lp <- as.numeric(predict(frozen$glmnet_fit, newx = joint_matrix,
+                                     type = "link"))

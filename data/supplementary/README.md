@@ -1,10 +1,14 @@
-# Supplementary File S25 — corrected M=20 inner-crossfit workflow
+# Supplementary archives
+
+> S25 is preserved as the October archived source. The December S28 targeted repair supersedes its primary internal estimates. See the S28 section below for current results.
+
+## Supplementary File S25 — corrected M=20 inner-crossfit workflow
 
 This folder hosts the source-traceable **Supplementary File S25** associated with:
 
 **Exploratory Evaluation of the Incremental Prognostic Value of a Transcriptomic Model in Lung Adenocarcinoma**
 
-## Download
+### Download (S25)
 
 **Archive:** [Supplementary_File_S25_M20_InnerCrossfit_2026-10-18.zip](Supplementary_File_S25_M20_InnerCrossfit_2026-10-18.zip)
 
@@ -28,7 +32,7 @@ Compare its `Hash` field with the SHA-256 above.
 This ZIP is the **October 18, 2026 reissue** of the October 16 corrective inner-crossfit handoff. It was repackaged with provenance/integrity records; the analysis was **not rerun** for this reissue.
 
 - 10 repeats × 5 outer folds, using 352 development patients, with 3,520 out-of-fold prediction rows.
-- Corrected internal fold-stratified Harrell C-index results: clinical **0.655165**, combined **0.675445**, ΔC **+0.020280**.
+- Archived internal fold-stratified Harrell C-index results: clinical **0.655165**, combined **0.675445**, ΔC **+0.020280**.
 - Conditional patient-cluster bootstrap 95% CI for ΔC: **−0.005836 to +0.044854** (1,000 replicates). The interval includes zero.
 - Frozen joint model, coefficients, clinical comparator and selected prediction outputs.
 - External outputs for GSE72094, GSE31210 eligible, and GSE31210 protocol-aligned analyses.
@@ -60,3 +64,24 @@ All paths below are relative to the extracted ZIP root.
 - The recorded uncertainty must be retained; this archive does **not** establish clinically confirmed superiority.
 
 For the study's broader documentation, see the [repository README](../../README.md). Source datasets are accessible from the [data access guide](../README.md).
+
+
+## Supplementary File S28 — December targeted repair
+
+**Archive:** [Supplementary_File_S28_Targeted_Repair.zip](Supplementary_File_S28_Targeted_Repair.zip)
+
+**Size:** 5,405,050 bytes
+
+**SHA-256:** `37b88c4e1f487fc1b8e1caec749330f5d513d27e67e266d7a17986d79539b319`
+
+Current corrected internal C-index: clinical 0.6551043602057509; combined 0.6754652131733402; ΔC +0.02036085296758927. Conditional 95% bootstrap interval: −0.005504101903585168 to +0.04493417835864659.
+
+In the extracted S28 archive:
+
+- `README.txt`: scope and exact reconstruction instructions.
+- `revised/Final_repair_audit/`: current targeted-repair predictions, conditional bootstrap and summary tables.
+- `work/results/`: earlier calibration audit, not current primary internal statistics.
+- `upload/`: targeted replay evidence.
+- `LUAD_Repair_Colab.R` and `LUAD_PMM_3Fold_Check.R`: targeted R checks; require original hash-verified inputs and recorded package versions.
+
+For reconstruction, extract S25's `M20_inner_crossfit_2026-10-16/` folder into `input/` inside the extracted S28 folder. Run `python final_repair_metrics.py` then `python add_final_metrics.py` from the extracted S28 root using NumPy, pandas and SciPy. Use a separate working copy to avoid overwriting archival outputs. This reconstructs the targeted result from stored predictions/replay reports, not an independent raw-input reproduction of all inner and outer pipelines. The raw expression matrices and the original package library are not included.

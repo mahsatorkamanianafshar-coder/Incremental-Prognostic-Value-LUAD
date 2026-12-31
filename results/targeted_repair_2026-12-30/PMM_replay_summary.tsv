@@ -1,0 +1,4 @@
+fold	imputations	first_coef_check	archived_clinical_C	replayed_clinical_C	archived_combined_C	replayed_combined_C	fixed_combined_C	original_clinical_pair_mismatches	original_combined_pair_mismatches	cap_violations	max_original_n	max_corrected_n
+r02_o01	20	False	0.595588235294	0.593487394957983	0.627100840336	0.623949579831933	0.623949579831933	8	9	0	12	12
+r04_o03	20	False	0.595663265306	0.595663265306122	0.602040816327	0.600765306122449	0.600765306122449	0	1	0	4	4
+r06_o01	20	False	0.642857142857	0.641749723145072	0.653377630122	0.654485049833887	0.654485049833887	3	5	0	10	10

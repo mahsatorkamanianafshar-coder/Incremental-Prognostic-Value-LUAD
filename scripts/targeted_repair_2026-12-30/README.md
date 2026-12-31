@@ -1,0 +1,3 @@
+# December 2026 targeted repair scripts
+
+These selected files are exact copies from Supplementary File S28 for inspection. They are not a standalone executable workflow in this folder. Extract [S28](../../data/supplementary/Supplementary_File_S28_Targeted_Repair.zip) and [S25](../../data/supplementary/Supplementary_File_S25_M20_InnerCrossfit_2026-10-18.zip) and follow S28 README.txt and the [archive guide](../../data/supplementary/README.md#supplementary-file-s28--december-targeted-repair) for reconstruction. Raw-input R checks require original checksum-verified raw inputs. Earlier calibration patch is historical and not automatically applied. No claim of independent whole-pipeline replication is made.

@@ -10,8 +10,8 @@ Raw TCGA-LUAD and GEO expression matrices, and large intermediate expression/dis
 
 Use the study's associated manuscript and methodological documents for cohort selection, outcome definitions, and preprocessing details.
 
-## Supplementary audit archive
+## Supplementary audit archives
 
-[Supplementary File S25 and its documentation](supplementary/README.md) provide selected scripts, predictions, model objects, audit results, and integrity manifests from the corrected M=20 workflow.
+[Supplementary File S25 and its documentation](supplementary/README.md) provide selected scripts, predictions, model objects, audit results, and integrity manifests from the October M=20 workflow. [Supplementary File S28](supplementary/README.md#supplementary-file-s28--december-targeted-repair) contains the December targeted repairs and revised diagnostic outputs.
 
-**Important:** The repository has no top-level `scripts/` folder. Selected scripts are packaged *inside* the S25 ZIP. The ZIP is not a complete raw-data-to-results workflow; original source data, caches and a compatible R environment are needed for a full rerun.
+**Important:** Selected repair scripts are available in the repository, but execution requires the complete supplementary archives and, for raw-input checks, the original inputs and compatible R environment. Neither archive establishes independent full-pipeline replication.

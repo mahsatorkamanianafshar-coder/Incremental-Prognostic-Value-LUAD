@@ -19,3 +19,7 @@
 | `connectivity_score` | LINCS/CMap signature connectivity, expected range -100 to 100 |
 
 Raw and processed tables are tab-delimited. Missing values are represented as `NA`.
+
+### December targeted repair
+
+Current summary files in `results/targeted_repair_2026-12-30/` are exact copies from S28. `clinical_C`, `combined_C` and `delta_C` are mean fold-stratified concordance and its difference. `lower95` and `upper95` are conditional percentile bootstrap limits, not full algorithm-refitting uncertainty. `version` distinguishes archived, single-cap-only and targeted-harmonized estimates. Use S28 for full output definitions and prediction-level evidence.
